@@ -1,0 +1,94 @@
+.homeTableContainer {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+  /* background-color: rgb(225, 242, 237); */
+  height: 100dvh;
+  overflow-y: auto;
+  /* 혹은 overflow-x: auto; */
+
+  /* 파이어폭스 & IE */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.homeTable {
+  width: 98%;
+  max-width: 900px;
+  border-collapse: separate;
+  border-spacing: 8px;
+  border: 6px outset #ffffff;
+  background-color: #f0f0f0;
+  /* 배경색이 살짝 있어야 입체감이 잘 보입니다 */
+  color: #000000;
+  padding-right: 5px;
+  padding-left: 2px;
+  padding-top: 3px;
+  padding-bottom: 7px;
+  box-shadow: 1px 1px 5px 2px rgba(61, 61, 61, 0.276);
+}
+
+.homeTable tr {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 1020px) {
+  .homeTable {
+    width: 90%;
+  }
+
+  .homeTable tr {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .homeTable {
+    width: 92%;
+  }
+
+  .homeTable tr {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .homeTable {
+    width: 84%;
+  }
+
+  .homeTable tr {
+    grid-template-columns: repeat(1, 1fr);
+    gap: 10px;
+  }
+}
+
+.homeTable td {
+  border: 4px outset #ffffff;
+  padding: 6px 8px 5px;
+  background-color: #ffffff;
+  text-align: left;
+  vertical-align: top;
+  height: 200px;
+  overflow: hidden;
+  /* flex-shrink: 0; */
+}
+
+.homeTableCell {
+  cursor: pointer;
+}
+
+.cellContent {
+  height: 200px;
+  overflow: hidden;
+}
+
+.homeTable td:hover {
+  border: 4px inset #ffffff;
+  cursor: pointer;
+  background-color: #dedede;
+}
