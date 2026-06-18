@@ -1,25 +1,25 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const eulyooFont = localFont({
+  src: "./fonts/Eulyoo1945-Regular.woff",
+  variable: "--font-eulyoo-font",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const eulyooFontB = localFont({
+  src: "./fonts/Eulyoo1945-SemiBold.woff",
+  variable: "--font-eulyoo-font-bold",
 });
 
 export const metadata = {
-  title: "dohee kwak",
+  title: "log",
   description: "dohee kwak's log",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${eulyooFontB.className}${eulyooFont.className} `}>{children}</body>
     </html>
   );
 }
