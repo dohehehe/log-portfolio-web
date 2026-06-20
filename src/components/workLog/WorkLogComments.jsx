@@ -84,11 +84,11 @@ export default function WorkLogComments({ logId }) {
         {sortedComments.map((comment) => (
           <li key={comment.id} className={styles.item}>
             <div className={styles.commentBody}>
-              <div className={styles.meta}>
+              {/* <div className={styles.meta}>
                 {comment.admin ? (
                   <span className={styles.adminBadge}>관리자</span>
                 ) : null}
-              </div>
+              </div> */}
               <p className={styles.text}>{comment.text}</p>
             </div>
             {isAdmin ? (
@@ -110,7 +110,7 @@ export default function WorkLogComments({ logId }) {
           className={styles.input}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="댓글을 입력하세요"
+          placeholder="익명의 조잘조잘... \ chatting by unknown"
           rows={3}
           disabled={creating}
         />
