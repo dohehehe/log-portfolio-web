@@ -1,6 +1,6 @@
 'use client';
 
-import EditorContentViewer from '@/components/workLog/EditorContentViewer';
+import HomeTableCellContent from "@/components/table/HomeTableCellContent";
 import { getYouTubeWatchUrl } from '@/lib/youtube/getYouTubeEmbedUrl';
 import styles from "./homeTable.module.css";
 
@@ -27,9 +27,9 @@ function HomeTableCell({ workLog }) {
   return (
     <td onClick={handleTableClick} className={styles.homeTableCell}>
       <div className={styles.cellContent}>
-        <EditorContentViewer
+        <HomeTableCellContent
           contents={workLog.contents}
-          variant="compact"
+          video_url={workLog.video_url}
         />
       </div>
     </td>

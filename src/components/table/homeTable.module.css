@@ -1,7 +1,8 @@
 .homeTableContainer {
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
   padding: 20px;
   /* background-color: rgb(225, 242, 237); */
   height: 100dvh;
@@ -11,6 +12,18 @@
   /* 파이어폭스 & IE */
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+.statusMessage {
+  margin: 12px 0 0;
+  color: #666666;
+  font-size: 0.85rem;
+}
+
+.loadMoreSentinel {
+  width: 100%;
+  height: 1px;
+  flex-shrink: 0;
 }
 
 .homeTable {
@@ -83,7 +96,7 @@
 }
 
 .cellContent {
-  height: 200px;
+  height: 181px;
   overflow: hidden;
 }
 

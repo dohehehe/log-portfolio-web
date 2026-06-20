@@ -1,9 +1,11 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import HomeTableCell from '@/components/table/homeTableCell';
-import { useWorkLogs } from '@/hooks/workLog/useWorkLogs';
+import { useWorkLogsInfinite } from '@/hooks/workLog/useWorkLogsInfinite';
 import styles from "./homeTable.module.css";
+
+const PAGE_SIZE = 30;
 
 function shuffleArray(items) {
   const shuffled = [...items];
@@ -17,46 +19,113 @@ function shuffleArray(items) {
 }
 
 function HomeTable() {
-  const { data, loading, error } = useWorkLogs();
-  const shuffledData = useMemo(() => shuffleArray(data), [data]);
+  const containerRef = useRef(null);
+  const sentinelRef = useRef(null);
+  const renderedCountRef = useRef(0);
+  const [displayData, setDisplayData] = useState([]);
+  const {
+    data,
+    loading,
+    loadingMore,
+    error,
+    hasMore,
+    loadMore,
+  } = useWorkLogsInfinite({ pageSize: PAGE_SIZE });
 
-  if (loading) {
+  useEffect(() => {
+    if (data.length === 0) {
+      renderedCountRef.current = 0;
+      setDisplayData([]);
+      return;
+    }
+
+    if (data.length < renderedCountRef.current) {
+      renderedCountRef.current = 0;
+    }
+
+    if (renderedCountRef.current === 0) {
+      setDisplayData(shuffleArray(data));
+      renderedCountRef.current = data.length;
+      return;
+    }
+
+    if (data.length > renderedCountRef.current) {
+      const newItems = data.slice(renderedCountRef.current);
+      setDisplayData((prev) => [...prev, ...shuffleArray(newItems)]);
+      renderedCountRef.current = data.length;
+    }
+  }, [data]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const sentinel = sentinelRef.current;
+
+    if (!container || !sentinel || !hasMore || loading || loadingMore) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          loadMore();
+        }
+      },
+      {
+        root: container,
+        rootMargin: "200px",
+      }
+    );
+
+    observer.observe(sentinel);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [hasMore, loadMore, loading, loadingMore, displayData.length]);
+
+  if (loading && displayData.length === 0) {
     return (
       <main className={styles.homeTableContainer}>
-        <p>Loading...</p>
+        <p className={styles.statusMessage}>Loading...</p>
       </main>
     );
   }
 
-  if (error) {
+  if (error && displayData.length === 0) {
     return (
       <main className={styles.homeTableContainer}>
-        <p>{error.message}</p>
+        <p className={styles.statusMessage}>{error.message}</p>
       </main>
     );
   }
 
-  // const rows = chunkIntoRows(data, CELLS_PER_ROW);
-
-  if (shuffledData.length === 0) {
+  if (displayData.length === 0) {
     return (
       <main className={styles.homeTableContainer}>
-        <p>No work logs yet.</p>
+        <p className={styles.statusMessage}>No work logs yet.</p>
       </main>
     );
   }
 
   return (
-    <main className={styles.homeTableContainer}>
+    <main ref={containerRef} className={styles.homeTableContainer}>
       <table className={styles.homeTable}>
         <tbody>
-          <tr key={shuffledData.map((workLog) => workLog.id)}>
-            {shuffledData.map((workLog) => (
+          <tr key={displayData.map((workLog) => workLog.id).join("-")}>
+            {displayData.map((workLog) => (
               <HomeTableCell key={workLog.id} workLog={workLog} />
             ))}
           </tr>
         </tbody>
       </table>
+      {loadingMore ? (
+        <p className={styles.statusMessage}>Loading more...</p>
+      ) : null}
+      <div
+        ref={sentinelRef}
+        className={styles.loadMoreSentinel}
+        aria-hidden="true"
+      />
     </main>
   );
 }

@@ -6,6 +6,8 @@ export async function GET(request) {
     const supabase = createSupabaseServerClient();
     const { searchParams } = new URL(request.url);
     const date = searchParams.get("date");
+    const limitParam = searchParams.get("limit");
+    const offsetParam = searchParams.get("offset") ?? "0";
 
     let query = supabase
       .from("work_log")
@@ -16,10 +18,34 @@ export async function GET(request) {
       query = query.eq("date", date);
     }
 
+    if (limitParam) {
+      const limit = Number(limitParam);
+      const offset = Number(offsetParam);
+
+      if (!Number.isFinite(limit) || limit <= 0) {
+        return apiError("limit must be a positive number.", 400);
+      }
+
+      if (!Number.isFinite(offset) || offset < 0) {
+        return apiError("offset must be a non-negative number.", 400);
+      }
+
+      query = query.range(offset, offset + limit - 1);
+    }
+
     const { data, error } = await query;
 
     if (error) {
       return supabaseError(error, "Failed to fetch work logs.");
+    }
+
+    if (limitParam) {
+      const limit = Number(limitParam);
+
+      return Response.json({
+        items: data,
+        hasMore: data.length === limit,
+      });
     }
 
     return Response.json(data);
