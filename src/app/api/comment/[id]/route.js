@@ -30,10 +30,18 @@ export async function PATCH(request, { params }) {
   try {
     const { id } = await params;
     const body = await request.json();
-    const { text, log_id, visible } = body;
+    const { text, log_id, visible, admin } = body;
 
-    if (text === undefined && log_id === undefined && visible === undefined) {
-      return apiError("At least one field (text, log_id, or visible) is required.", 400);
+    if (
+      text === undefined &&
+      log_id === undefined &&
+      visible === undefined &&
+      admin === undefined
+    ) {
+      return apiError(
+        "At least one field (text, log_id, visible, or admin) is required.",
+        400,
+      );
     }
 
     const updates = {};
@@ -48,6 +56,10 @@ export async function PATCH(request, { params }) {
 
     if (visible !== undefined) {
       updates.visible = visible;
+    }
+
+    if (admin !== undefined) {
+      updates.admin = admin;
     }
 
     const supabase = createSupabaseServerClient();

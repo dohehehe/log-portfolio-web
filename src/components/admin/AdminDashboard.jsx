@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AdminDataTables from "@/components/admin/AdminDataTables";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -28,6 +29,12 @@ export default function AdminDashboard({ user }) {
         >
           로그아웃
         </button>
+      </div>
+
+      <div className={styles.actions}>
+        <Link className={styles.createButton} href="/admin/create">
+          work_log 생성
+        </Link>
       </div>
 
       <AdminDataTables />

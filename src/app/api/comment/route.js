@@ -36,7 +36,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { text, log_id, visible = true } = body;
+    const { text, log_id, visible = true, admin = false } = body;
 
     if (!text) {
       return apiError("text is required.", 400);
@@ -49,7 +49,7 @@ export async function POST(request) {
     const supabase = createSupabaseServerClient();
     const { data, error } = await supabase
       .from("comment")
-      .insert({ text, log_id, visible })
+      .insert({ text, log_id, visible, admin })
       .select()
       .single();
 

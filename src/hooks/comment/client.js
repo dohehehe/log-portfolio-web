@@ -37,21 +37,26 @@ export async function fetchComment(id) {
   return parseResponse(response);
 }
 
-export async function createComment({ text, log_id, visible = true }) {
+export async function createComment({
+  text,
+  log_id,
+  visible = true,
+  admin = false,
+}) {
   const response = await fetch(COMMENT_API, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, log_id, visible }),
+    body: JSON.stringify({ text, log_id, visible, admin }),
   });
 
   return parseResponse(response);
 }
 
-export async function updateComment(id, { text, log_id, visible }) {
+export async function updateComment(id, { text, log_id, visible, admin }) {
   const response = await fetch(`${COMMENT_API}/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, log_id, visible }),
+    body: JSON.stringify({ text, log_id, visible, admin }),
   });
 
   return parseResponse(response);

@@ -73,6 +73,18 @@ export async function DELETE(_request, { params }) {
     const { id } = await params;
     const supabase = createSupabaseServerClient();
 
+    const { error: commentDeleteError } = await supabase
+      .from("comment")
+      .delete()
+      .eq("log_id", id);
+
+    if (commentDeleteError) {
+      return supabaseError(
+        commentDeleteError,
+        "Failed to delete related comments.",
+      );
+    }
+
     const { data, error } = await supabase
       .from("work_log")
       .delete()

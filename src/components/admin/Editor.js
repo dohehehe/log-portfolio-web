@@ -3,41 +3,29 @@
 import { useEffect, forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { useImageUpload } from '@/hooks/useImageUpload';
+import { normalizeEditorData } from '@/lib/editorjs/normalizeBlocks';
 
 const EditorWrapper = styled.div`
   border: 1px solid #e1e5e9;
   border-radius: 8px;
   background: white;
   margin-bottom: 20px;
-  font-size: 1.25rem;
+  font-size: 1rem;
   line-height: 1.65;
   font-weight: 500;
-
-  & h1 {
-    font-size: 1.8rem !important;
-    font-weight: 700 !important;
-  }
-
-  & h2 {
-    font-size: 1.6rem !important;
-    font-weight: 700 !important;
-  }
-
-  & h3 {
-    font-size: 1.5rem !important;
-  }
 
   & .image-tool {
     width: 40% !important;
   }
 
-  & .image-tool--stretched {
-    width: 100% !important;
-  }
-
   & .image-tool__caption{
     position: static !important;
   }
+
+  & b{
+    font-family: var(--font-eulyoo-font-bold);
+  }
+
 
   & i {
     position: relative;
@@ -70,8 +58,7 @@ const Editor = forwardRef(({ data }, ref) => {
   const [isMounted, setIsMounted] = useState(false);
 
   const { uploadImageToServer } = useImageUpload({
-    bucket: 'gallery',
-    maxSizeInMB: 0.5
+    maxSizeInMB: 0.5,
   });
 
   useImperativeHandle(ref, () => ({
@@ -104,10 +91,9 @@ const Editor = forwardRef(({ data }, ref) => {
           return;
         }
 
-        // 동적 import로 EditorJS, Header, ImageTool 로드
-        const [{ default: EditorJS }, { default: Header }, { default: ImageTool }] = await Promise.all([
+        const [{ default: EditorJS }, { default: Embed }, { default: ImageTool }] = await Promise.all([
           import('@editorjs/editorjs'),
-          import('@editorjs/header'),
+          import('@editorjs/embed'),
           import('@editorjs/image')
         ]);
 
@@ -115,14 +101,14 @@ const Editor = forwardRef(({ data }, ref) => {
           holder: 'editorjs',
           placeholder: '내용을 입력하세요...',
           tools: {
-            header: {
-              class: Header,
-              shortcut: 'CMD+SHIFT+H',
+            embed: {
+              class: Embed,
+              inlineToolbar: ['link', 'bold', 'italic'],
               config: {
-                placeholder: '제목을 입력하세요',
-                levels: [1, 2, 3],
-                defaultLevel: 1
-              }
+                services: {
+                  youtube: true,
+                },
+              },
             },
             image: {
               class: ImageTool,
@@ -130,7 +116,6 @@ const Editor = forwardRef(({ data }, ref) => {
                 captionPlaceholder: '이미지 설명을 입력하세요',
                 buttonContent: '이미지 선택',
                 features: {
-                  stretch: true,
                   border: false,
                   caption: true,
                   background: false
@@ -156,7 +141,7 @@ const Editor = forwardRef(({ data }, ref) => {
             },
           },
           inlineToolbar: ['link', 'bold', 'italic'],
-          data: data || { blocks: [] },
+          data: normalizeEditorData(data),
         });
 
         await editor.isReady;

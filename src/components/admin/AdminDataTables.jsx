@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useComments } from "@/hooks/comment/useComments";
+import { useUpdateComment } from "@/hooks/comment/useUpdateComment";
+import { useDeleteWorkLog } from "@/hooks/workLog/useDeleteWorkLog";
 import { useWorkLogs } from "@/hooks/workLog/useWorkLogs";
 import styles from "./AdminDataTables.module.css";
 
@@ -46,18 +49,26 @@ function truncateText(text, maxLength = 80) {
 export default function AdminDataTables() {
   const router = useRouter();
   const [activeView, setActiveView] = useState(VIEWS.WORK_LOG);
+  const [deletingId, setDeletingId] = useState(null);
+  const [updatingVisibleId, setUpdatingVisibleId] = useState(null);
 
   const {
     data: workLogs,
     loading: workLogsLoading,
     error: workLogsError,
+    refetch: refetchWorkLogs,
   } = useWorkLogs();
+
+  const { remove } = useDeleteWorkLog();
 
   const {
     data: comments,
     loading: commentsLoading,
     error: commentsError,
+    refetch: refetchComments,
   } = useComments();
+
+  const { update: updateComment } = useUpdateComment();
 
   const sortedWorkLogs = useMemo(() => sortByCreatedAt(workLogs), [workLogs]);
   const sortedComments = useMemo(() => sortByCreatedAt(comments), [comments]);
@@ -79,6 +90,44 @@ export default function AdminDataTables() {
   const isWorkLogView = activeView === VIEWS.WORK_LOG;
   const loading = isWorkLogView ? workLogsLoading : commentsLoading;
   const error = isWorkLogView ? workLogsError : commentsError;
+
+  async function handleDeleteWorkLog(event, workLogId) {
+    event.stopPropagation();
+
+    if (!window.confirm("이 work_log를 삭제할까요?")) {
+      return;
+    }
+
+    setDeletingId(workLogId);
+
+    try {
+      await remove(workLogId);
+      await refetchWorkLogs();
+    } catch (err) {
+      window.alert(err.message ?? "삭제에 실패했습니다.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  function handleRowActionClick(event) {
+    event.stopPropagation();
+  }
+
+  async function handleToggleVisible(event, comment) {
+    event.stopPropagation();
+
+    setUpdatingVisibleId(comment.id);
+
+    try {
+      await updateComment(comment.id, { visible: !comment.visible });
+      await refetchComments();
+    } catch (err) {
+      window.alert(err.message ?? "visible 변경에 실패했습니다.");
+    } finally {
+      setUpdatingVisibleId(null);
+    }
+  }
 
   return (
     <section className={styles.section}>
@@ -121,6 +170,7 @@ export default function AdminDataTables() {
                     <th>생성일</th>
                     <th>date</th>
                     <th>댓글</th>
+                    <th>작업</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -133,6 +183,25 @@ export default function AdminDataTables() {
                       <td>{formatCreatedAt(workLog.created_at)}</td>
                       <td>{workLog.date ?? "-"}</td>
                       <td>{commentCounts[workLog.id] ?? 0}</td>
+                      <td className={styles.actionsCell}>
+                        <Link
+                          className={styles.actionLink}
+                          href={`/admin/edit/${workLog.id}`}
+                          onClick={handleRowActionClick}
+                        >
+                          수정
+                        </Link>
+                        <button
+                          className={styles.actionButton}
+                          type="button"
+                          disabled={deletingId === workLog.id}
+                          onClick={(event) =>
+                            handleDeleteWorkLog(event, workLog.id)
+                          }
+                        >
+                          {deletingId === workLog.id ? "삭제 중..." : "삭제"}
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -153,6 +222,7 @@ export default function AdminDataTables() {
                   <tr>
                     <th>생성일</th>
                     <th>내용</th>
+                    <th>admin</th>
                     <th>visible</th>
                   </tr>
                 </thead>
@@ -171,7 +241,24 @@ export default function AdminDataTables() {
                       <td className={styles.textCell}>
                         {truncateText(comment.text)}
                       </td>
-                      <td>{comment.visible ? "true" : "false"}</td>
+                      <td>{comment.admin ? "true" : "false"}</td>
+                      <td>
+                        <button
+                          className={`${styles.visibleToggle} ${
+                            comment.visible ? styles.visibleToggleOn : ""
+                          }`}
+                          type="button"
+                          role="switch"
+                          aria-checked={Boolean(comment.visible)}
+                          aria-label="visible 토글"
+                          disabled={updatingVisibleId === comment.id}
+                          onClick={(event) =>
+                            handleToggleVisible(event, comment)
+                          }
+                        >
+                          <span className={styles.visibleToggleThumb} />
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
