@@ -36,6 +36,32 @@ function HeaderBlock({ data }) {
   );
 }
 
+function EmbedBlock({ data }) {
+  const embedUrl = data?.embed;
+
+  if (!embedUrl) {
+    return null;
+  }
+
+  return (
+    <figure className={styles.embedBlock}>
+      <div className={styles.embedWrapper}>
+        <iframe
+          src={embedUrl}
+          title={data.caption || data.source || "Embedded content"}
+          className={styles.embedIframe}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          frameBorder="0"
+        />
+      </div>
+      {data.caption ? (
+        <figcaption className={styles.caption}>{data.caption}</figcaption>
+      ) : null}
+    </figure>
+  );
+}
+
 function ImageBlock({ data }) {
   const url = data?.file?.url;
 
@@ -64,6 +90,7 @@ function ImageBlock({ data }) {
 const BLOCK_RENDERERS = {
   paragraph: ParagraphBlock,
   header: HeaderBlock,
+  embed: EmbedBlock,
   image: ImageBlock,
 };
 

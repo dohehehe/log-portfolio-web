@@ -13,3 +13,7 @@ export function normalizeBlocks(contents) {
 
   return [];
 }
+
+export function normalizeEditorData(contents) {
+  return { blocks: normalizeBlocks(contents) };
+}
