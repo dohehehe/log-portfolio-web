@@ -1,0 +1,77 @@
+.editorContent {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  font-weight: 500;
+  color: #000000;
+}
+
+.paragraph {
+  margin: 0 0 0.75em;
+}
+
+.paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.header {
+  margin: 1.25em 0 0.5em;
+  font-weight: 700;
+}
+
+.header:first-child {
+  margin-top: 0;
+}
+
+.header1 {
+  font-size: 1.2rem;
+}
+
+.header2 {
+  font-size: 1.2rem;
+}
+
+.header3 {
+  font-size: 1.2rem;
+}
+
+.imageBlock {
+  margin: 0;
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.caption {
+  margin-top: 0.3em;
+  font-size: 0.8rem;
+  color: #555555;
+}
+
+.editorContent i {
+  position: relative;
+  display: inline-block;
+  text-decoration-style: dotted;
+  text-decoration-color: black;
+  text-decoration-thickness: 1.5px;
+  text-decoration-line: underline;
+  text-underline-position: under;
+  text-underline-offset: 2px;
+  line-height: 2.1;
+  font-style: normal;
+}
+
+.editorContent a {
+  color: rgb(43, 143, 249);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.unknownBlock {
+  margin: 0.75em 0;
+  color: #666666;
+  font-size: 0.95rem;
+}
