@@ -50,6 +50,7 @@ function EmbedBlock({ data }) {
           src={embedUrl}
           title={data.caption || data.source || "Embedded content"}
           className={styles.embedIframe}
+          referrerPolicy="strict-origin-when-cross-origin"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           frameBorder="0"

@@ -31,7 +31,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { contents, date = null } = body;
+    const { contents, date = null, video_url = null } = body;
 
     if (contents === undefined || contents === null) {
       return apiError("contents is required.", 400);
@@ -40,7 +40,7 @@ export async function POST(request) {
     const supabase = createSupabaseServerClient();
     const { data, error } = await supabase
       .from("work_log")
-      .insert({ contents, date })
+      .insert({ contents, date, video_url })
       .select()
       .single();
 

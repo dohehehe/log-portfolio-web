@@ -30,10 +30,17 @@ export async function PATCH(request, { params }) {
   try {
     const { id } = await params;
     const body = await request.json();
-    const { contents, date } = body;
+    const { contents, date, video_url } = body;
 
-    if (contents === undefined && date === undefined) {
-      return apiError("At least one field (contents or date) is required.", 400);
+    if (
+      contents === undefined &&
+      date === undefined &&
+      video_url === undefined
+    ) {
+      return apiError(
+        "At least one field (contents, date, or video_url) is required.",
+        400,
+      );
     }
 
     const updates = {};
@@ -44,6 +51,10 @@ export async function PATCH(request, { params }) {
 
     if (date !== undefined) {
       updates.date = date;
+    }
+
+    if (video_url !== undefined) {
+      updates.video_url = video_url;
     }
 
     const supabase = createSupabaseServerClient();

@@ -13,6 +13,7 @@ export default function WorkLogEditForm({ id }) {
   const router = useRouter();
   const editorRef = useRef(null);
   const [date, setDate] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
   const [submitError, setSubmitError] = useState(null);
 
   const { data: workLog, loading, error } = useWorkLog(id);
@@ -22,6 +23,7 @@ export default function WorkLogEditForm({ id }) {
   useEffect(() => {
     if (workLog) {
       setDate(workLog.date ?? "");
+      setVideoUrl(workLog.video_url ?? "");
     }
   }, [workLog]);
 
@@ -45,6 +47,7 @@ export default function WorkLogEditForm({ id }) {
       await update(id, {
         contents,
         date: date.trim() || null,
+        video_url: videoUrl.trim() || null,
       });
 
       router.push(`/log/${id}`);
@@ -122,6 +125,17 @@ export default function WorkLogEditForm({ id }) {
             type="date"
             value={date}
             onChange={(event) => setDate(event.target.value)}
+          />
+        </label>
+
+        <label className={styles.label}>
+          video_url (선택)
+          <input
+            className={styles.textInput}
+            type="url"
+            placeholder="https://www.youtube.com/watch?v=..."
+            value={videoUrl}
+            onChange={(event) => setVideoUrl(event.target.value)}
           />
         </label>
 

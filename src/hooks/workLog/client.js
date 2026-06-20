@@ -23,21 +23,21 @@ export async function fetchWorkLog(id) {
   return parseResponse(response);
 }
 
-export async function createWorkLog({ contents, date = null }) {
+export async function createWorkLog({ contents, date = null, video_url = null }) {
   const response = await fetch(WORK_LOG_API, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ contents, date }),
+    body: JSON.stringify({ contents, date, video_url }),
   });
 
   return parseResponse(response);
 }
 
-export async function updateWorkLog(id, { contents, date }) {
+export async function updateWorkLog(id, { contents, date, video_url }) {
   const response = await fetch(`${WORK_LOG_API}/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ contents, date }),
+    body: JSON.stringify({ contents, date, video_url }),
   });
 
   return parseResponse(response);

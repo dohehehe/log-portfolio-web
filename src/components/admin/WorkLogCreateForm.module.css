@@ -63,6 +63,13 @@
   font: inherit;
 }
 
+.textInput {
+  padding: 8px 12px;
+  border: 1px solid #e1e5e9;
+  border-radius: 6px;
+  font: inherit;
+}
+
 .submitButton {
   align-self: flex-start;
   padding: 10px 20px;

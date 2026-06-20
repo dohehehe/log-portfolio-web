@@ -11,6 +11,7 @@ export default function WorkLogCreateForm() {
   const router = useRouter();
   const editorRef = useRef(null);
   const [date, setDate] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
   const [submitError, setSubmitError] = useState(null);
   const { create, loading } = useCreateWorkLog();
 
@@ -34,6 +35,7 @@ export default function WorkLogCreateForm() {
       const workLog = await create({
         contents,
         date: date.trim() || null,
+        video_url: videoUrl.trim() || null,
       });
 
       router.push(`/log/${workLog.id}`);
@@ -64,6 +66,17 @@ export default function WorkLogCreateForm() {
             type="date"
             value={date}
             onChange={(event) => setDate(event.target.value)}
+          />
+        </label>
+
+        <label className={styles.label}>
+          video_url (선택)
+          <input
+            className={styles.textInput}
+            type="url"
+            placeholder="https://www.youtube.com/watch?v=..."
+            value={videoUrl}
+            onChange={(event) => setVideoUrl(event.target.value)}
           />
         </label>
 
