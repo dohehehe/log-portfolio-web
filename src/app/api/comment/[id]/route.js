@@ -1,5 +1,9 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isAdminUser } from "@/lib/auth/constants";
 import { apiError, supabaseError } from "@/lib/comment/errors";
+import {
+  createSupabaseAuthServerClient,
+  createSupabaseServerClient,
+} from "@/lib/supabase/server";
 
 export async function GET(_request, { params }) {
   try {
@@ -86,6 +90,15 @@ export async function PATCH(request, { params }) {
 
 export async function DELETE(_request, { params }) {
   try {
+    const authSupabase = await createSupabaseAuthServerClient();
+    const {
+      data: { user },
+    } = await authSupabase.auth.getUser();
+
+    if (!isAdminUser(user)) {
+      return apiError("Unauthorized.", 401);
+    }
+
     const { id } = await params;
     const supabase = createSupabaseServerClient();
 
