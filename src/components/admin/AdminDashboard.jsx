@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import AdminDataTables from "@/components/admin/AdminDataTables";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import styles from "./AdminDashboard.module.css";
 
@@ -29,10 +30,7 @@ export default function AdminDashboard({ user }) {
         </button>
       </div>
 
-      <p className={styles.content}>
-        관리자 페이지에 접속했습니다. 로그 작성 및 관리 기능은 이후 추가할 수
-        있습니다.
-      </p>
+      <AdminDataTables />
     </div>
   );
 }
