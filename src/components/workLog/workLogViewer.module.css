@@ -1,13 +1,22 @@
 .workLogViewer {
-  min-height: 100vh;
-  padding: 24px;
-  background-color: #ffffff;
+  /* min-height: 100vh; */
+  height: 100vh;
+  padding: 20px 20px;
+  background: white;
 }
 
 .date {
-  margin: 0 0 20px;
-  font-size: 0.95rem;
+  margin: 0 0 60px;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: #666666;
+  text-decoration-thickness: 1.5px;
+  text-underline-position: under;
+  text-underline-offset: 2px;
+  text-align: center;
   color: #666666;
+  font-family: var(--font-comment-font), sans-serif;
 }
 
 .status {

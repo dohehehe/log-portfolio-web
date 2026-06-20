@@ -1,37 +1,16 @@
 .editorContent {
-  font-size: 0.85rem;
-  line-height: 1.6;
+  font-size: 0.95rem;
+  line-height: 1.72;
   font-weight: 500;
   color: #000000;
 }
 
 .paragraph {
-  margin: 0 0 0.75em;
+  margin: 0 0 2em;
 }
 
 .paragraph:last-child {
   margin-bottom: 0;
-}
-
-.header {
-  margin: 1.25em 0 0.5em;
-  font-weight: 700;
-}
-
-.header:first-child {
-  margin-top: 0;
-}
-
-.header1 {
-  font-size: 1.2rem;
-}
-
-.header2 {
-  font-size: 1.2rem;
-}
-
-.header3 {
-  font-size: 1.2rem;
 }
 
 .embedBlock {
@@ -67,7 +46,8 @@
 }
 
 .caption {
-  margin-top: 0.3em;
+  margin-top: 0.2em;
+  margin-bottom: 2em;
   font-size: 0.8rem;
   color: #555555;
 }

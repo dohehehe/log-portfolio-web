@@ -1,5 +1,9 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isAdminUser } from "@/lib/auth/constants";
 import { apiError, supabaseError } from "@/lib/comment/errors";
+import {
+  createSupabaseAuthServerClient,
+  createSupabaseServerClient,
+} from "@/lib/supabase/server";
 
 export async function GET(request) {
   try {
@@ -36,7 +40,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { text, log_id, visible = true, admin = false } = body;
+    const { text, log_id, visible = true } = body;
 
     if (!text) {
       return apiError("text is required.", 400);
@@ -45,6 +49,12 @@ export async function POST(request) {
     if (!log_id) {
       return apiError("log_id is required.", 400);
     }
+
+    const authSupabase = await createSupabaseAuthServerClient();
+    const {
+      data: { user },
+    } = await authSupabase.auth.getUser();
+    const admin = isAdminUser(user);
 
     const supabase = createSupabaseServerClient();
     const { data, error } = await supabase
