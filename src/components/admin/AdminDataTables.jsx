@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useComments } from "@/hooks/comment/useComments";
 import { useUpdateComment } from "@/hooks/comment/useUpdateComment";
+import { useDeleteQna } from "@/hooks/qna/useDeleteQna";
+import { useQnas } from "@/hooks/qna/useQnas";
 import { useDeleteWorkLog } from "@/hooks/workLog/useDeleteWorkLog";
 import { useWorkLogs } from "@/hooks/workLog/useWorkLogs";
 import styles from "./AdminDataTables.module.css";
@@ -12,6 +14,7 @@ import styles from "./AdminDataTables.module.css";
 const VIEWS = {
   WORK_LOG: "work_log",
   COMMENT: "comment",
+  QNA: "qna",
 };
 
 function sortByCreatedAt(items) {
@@ -46,6 +49,11 @@ function truncateText(text, maxLength = 80) {
   return `${text.slice(0, maxLength)}...`;
 }
 
+function extractLogIdFromQnaText(text) {
+  const match = text?.match(/\[댓글 삭제 요청 - log: ([^\]]+)\]/);
+  return match?.[1] ?? null;
+}
+
 export default function AdminDataTables() {
   const router = useRouter();
   const [activeView, setActiveView] = useState(VIEWS.WORK_LOG);
@@ -70,8 +78,18 @@ export default function AdminDataTables() {
 
   const { update: updateComment } = useUpdateComment();
 
+  const {
+    data: qnas,
+    loading: qnasLoading,
+    error: qnasError,
+    refetch: refetchQnas,
+  } = useQnas();
+
+  const { remove: removeQna } = useDeleteQna();
+
   const sortedWorkLogs = useMemo(() => sortByCreatedAt(workLogs), [workLogs]);
   const sortedComments = useMemo(() => sortByCreatedAt(comments), [comments]);
+  const sortedQnas = useMemo(() => sortByCreatedAt(qnas), [qnas]);
 
   const commentCounts = useMemo(() => {
     const counts = {};
@@ -88,8 +106,19 @@ export default function AdminDataTables() {
   }, [comments]);
 
   const isWorkLogView = activeView === VIEWS.WORK_LOG;
-  const loading = isWorkLogView ? workLogsLoading : commentsLoading;
-  const error = isWorkLogView ? workLogsError : commentsError;
+  const isCommentView = activeView === VIEWS.COMMENT;
+  const isQnaView = activeView === VIEWS.QNA;
+
+  const loading = isWorkLogView
+    ? workLogsLoading
+    : isCommentView
+      ? commentsLoading
+      : qnasLoading;
+  const error = isWorkLogView
+    ? workLogsError
+    : isCommentView
+      ? commentsError
+      : qnasError;
 
   async function handleDeleteWorkLog(event, workLogId) {
     event.stopPropagation();
@@ -129,6 +158,25 @@ export default function AdminDataTables() {
     }
   }
 
+  async function handleDeleteQna(event, qnaId) {
+    event.stopPropagation();
+
+    if (!window.confirm("이 qna를 삭제할까요?")) {
+      return;
+    }
+
+    setDeletingId(qnaId);
+
+    try {
+      await removeQna(qnaId);
+      await refetchQnas();
+    } catch (err) {
+      window.alert(err.message ?? "삭제에 실패했습니다.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <section className={styles.section}>
       <div className={styles.toggleGroup}>
@@ -143,12 +191,21 @@ export default function AdminDataTables() {
         </button>
         <button
           className={`${styles.toggleButton} ${
-            !isWorkLogView ? styles.toggleButtonActive : ""
+            isCommentView ? styles.toggleButtonActive : ""
           }`}
           type="button"
           onClick={() => setActiveView(VIEWS.COMMENT)}
         >
           comment
+        </button>
+        <button
+          className={`${styles.toggleButton} ${
+            isQnaView ? styles.toggleButtonActive : ""
+          }`}
+          type="button"
+          onClick={() => setActiveView(VIEWS.QNA)}
+        >
+          qna
         </button>
       </div>
 
@@ -211,7 +268,7 @@ export default function AdminDataTables() {
         </>
       )}
 
-      {!loading && !error && !isWorkLogView && (
+      {!loading && !error && isCommentView && (
         <>
           {sortedComments.length === 0 ? (
             <p className={styles.status}>comment 데이터가 없습니다.</p>
@@ -261,6 +318,56 @@ export default function AdminDataTables() {
                       </td>
                     </tr>
                   ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+
+      {!loading && !error && isQnaView && (
+        <>
+          {sortedQnas.length === 0 ? (
+            <p className={styles.status}>qna 데이터가 없습니다.</p>
+          ) : (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>생성일</th>
+                    <th>내용</th>
+                    <th>작업</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedQnas.map((qna) => {
+                    const logId = extractLogIdFromQnaText(qna.text);
+
+                    return (
+                      <tr
+                        key={qna.id}
+                        className={logId ? styles.clickableRow : undefined}
+                        onClick={() => {
+                          if (logId) {
+                            router.push(`/log/${logId}`);
+                          }
+                        }}
+                      >
+                        <td>{formatCreatedAt(qna.created_at)}</td>
+                        <td className={styles.textCell}>{qna.text ?? "-"}</td>
+                        <td className={styles.actionsCell}>
+                          <button
+                            className={styles.actionButton}
+                            type="button"
+                            disabled={deletingId === qna.id}
+                            onClick={(event) => handleDeleteQna(event, qna.id)}
+                          >
+                            {deletingId === qna.id ? "삭제 중..." : "삭제"}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

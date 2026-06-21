@@ -148,3 +148,113 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.footer {
+  margin-top: 50px;
+  text-align: center;
+  padding-bottom: 20px;
+}
+
+.footerButton {
+  border: none;
+  padding: 0;
+  background: none;
+  font-size: 0.8rem;
+  font-family: inherit;
+  color: #666666;
+  cursor: pointer;
+}
+
+.footerButton:hover {
+  color: #333333;
+  transform: scale(1.05);
+}
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  border-radius: 6px;
+  background-color: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.modalTitle {
+  margin: 0 3px 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1e1e1e;
+}
+
+.modalDescription {
+  margin: 0 4px 10px;
+  font-size: 0.75rem;
+  color: #666666;
+  line-height: 1.6;
+}
+
+.modalInput {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  font-family: inherit;
+  color: #000000;
+  background-color: #ffffff;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.modalInput:focus {
+  outline: none;
+  border-color: #999999;
+}
+
+.modalInput:disabled {
+  background-color: #f5f5f5;
+  color: #888888;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.modalCancelButton,
+.modalSubmitButton {
+  padding: 6px 14px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  background-color: #ffffff;
+  font-size: 0.8rem;
+  font-family: inherit;
+  color: #000000;
+  cursor: pointer;
+}
+
+.modalCancelButton:hover:not(:disabled),
+.modalSubmitButton:hover:not(:disabled) {
+  background-color: #f5f5f5;
+}
+
+.modalCancelButton:disabled,
+.modalSubmitButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

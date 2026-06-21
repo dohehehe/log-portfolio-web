@@ -5,6 +5,7 @@ import { useAdminAuth } from "@/hooks/auth/useAdminAuth";
 import { useComments } from "@/hooks/comment/useComments";
 import { useCreateComment } from "@/hooks/comment/useCreateComment";
 import { useDeleteComment } from "@/hooks/comment/useDeleteComment";
+import { useCreateQna } from "@/hooks/qna/useCreateQna";
 import styles from "./workLogComments.module.css";
 
 function formatCreatedAt(value) {
@@ -28,10 +29,14 @@ export default function WorkLogComments({ logId }) {
   });
   const { create, loading: creating } = useCreateComment();
   const { remove } = useDeleteComment();
+  const { create: createQna, loading: creatingQna } = useCreateQna();
   const { isAdmin } = useAdminAuth();
   const [text, setText] = useState("");
   const [deletingId, setDeletingId] = useState(null);
   const [submitError, setSubmitError] = useState(null);
+  const [showDeleteRequest, setShowDeleteRequest] = useState(false);
+  const [deleteRequestText, setDeleteRequestText] = useState("");
+  const [deleteRequestError, setDeleteRequestError] = useState(null);
 
   const sortedComments = useMemo(
     () =>
@@ -70,6 +75,45 @@ export default function WorkLogComments({ logId }) {
       await refetch();
     } finally {
       setDeletingId(null);
+    }
+  }
+
+  function handleOpenDeleteRequest() {
+    setDeleteRequestText("");
+    setDeleteRequestError(null);
+    setShowDeleteRequest(true);
+  }
+
+  function handleCloseDeleteRequest() {
+    if (creatingQna) {
+      return;
+    }
+
+    setShowDeleteRequest(false);
+    setDeleteRequestText("");
+    setDeleteRequestError(null);
+  }
+
+  async function handleDeleteRequestSubmit(event) {
+    event.preventDefault();
+
+    const trimmed = deleteRequestText.trim();
+
+    if (!trimmed) {
+      return;
+    }
+
+    setDeleteRequestError(null);
+
+    try {
+      await createQna({
+        text: `[댓글 삭제 요청 - log: ${logId}]\n${trimmed}`,
+      });
+      setShowDeleteRequest(false);
+      setDeleteRequestText("");
+      window.alert("평균 1주일 이내에 확인되는 즉시 삭제됩니다.");
+    } catch (err) {
+      setDeleteRequestError(err.message);
     }
   }
 
@@ -129,6 +173,68 @@ export default function WorkLogComments({ logId }) {
           </button>
         </div>
       </form>
+      <footer className={styles.footer}>
+        <button
+          className={styles.footerButton}
+          type="button"
+          onClick={handleOpenDeleteRequest}
+        >
+          - 댓글 삭제 요청은 이곳으로 -
+        </button>
+      </footer>
+
+      {showDeleteRequest ? (
+        <div
+          className={styles.modalOverlay}
+          onClick={handleCloseDeleteRequest}
+        >
+          <div
+            className={styles.modal}
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-request-title"
+          >
+            <h2 className={styles.modalTitle} id="delete-request-title">
+              댓글 수정 문의
+            </h2>
+            <p className={styles.modalDescription}>
+              해당 문의는 익명으로 전달됩니다.
+            </p>
+            <form onSubmit={handleDeleteRequestSubmit}>
+              <textarea
+                className={styles.modalInput}
+                value={deleteRequestText}
+                onChange={(event) => setDeleteRequestText(event.target.value)}
+                placeholder="지울 댓글을 그대로 입력해주세요"
+                rows={4}
+                disabled={creatingQna}
+                autoFocus
+              />
+              {deleteRequestError ? (
+                <p className={styles.error}>{deleteRequestError}</p>
+              ) : null}
+              <div className={styles.modalActions}>
+                <button
+                  className={styles.modalCancelButton}
+                  type="button"
+                  onClick={handleCloseDeleteRequest}
+                  disabled={creatingQna}
+                >
+                  취소
+                </button>
+                <button
+                  className={styles.modalSubmitButton}
+                  type="submit"
+                  disabled={creatingQna || !deleteRequestText.trim()}
+                >
+                  {creatingQna ? "제출 중..." : "제출"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
