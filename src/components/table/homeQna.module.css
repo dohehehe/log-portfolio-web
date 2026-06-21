@@ -1,0 +1,27 @@
+.fotterContainer {
+  position: fixed;
+  bottom: 5px;
+  left: 4px;
+  z-index: 3px;
+}
+
+@media (min-width: 680px) {
+  .fotterContainer {
+    left: 10px;
+    bottom: 10px;
+  }
+}
+
+.fotterList {
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+  font-family: var(--font-eulyoo-font-bold), sans-serif;
+}
+
+.fotterItem {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 7px;
+  text-shadow: #ffffff 0px 0 5px;
+}

@@ -17,6 +17,25 @@ export async function fetchWorkLogs({ date } = {}) {
   return parseResponse(response);
 }
 
+export async function fetchWorkLogsPage({
+  date,
+  limit = 30,
+  offset = 0,
+} = {}) {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  });
+
+  if (date) {
+    params.set("date", date);
+  }
+
+  const response = await fetch(`${WORK_LOG_API}?${params.toString()}`);
+
+  return parseResponse(response);
+}
+
 export async function fetchWorkLog(id) {
   const response = await fetch(`${WORK_LOG_API}/${id}`);
 

@@ -1,7 +1,7 @@
 "use client";
 
 import EditorContentViewer from "@/components/workLog/EditorContentViewer";
-import WorkLogComments from "@/components/workLog/WorkLogComments";
+import WorkLogComments from "@/components/comment/WorkLogComments";
 import YouTubeEmbed from "@/components/workLog/YouTubeEmbed";
 import { useWorkLog } from "@/hooks/workLog/useWorkLog";
 import styles from "./workLogViewer.module.css";

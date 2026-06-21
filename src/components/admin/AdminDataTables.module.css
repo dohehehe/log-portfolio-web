@@ -75,6 +75,7 @@
 .textCell {
   max-width: 480px;
   word-break: break-word;
+  white-space: pre-wrap;
 }
 
 .actionsCell {
