@@ -1,27 +1,44 @@
 .fotterContainer {
   position: fixed;
+  width: 100vw;
   bottom: 5px;
-  left: 4px;
-  z-index: 3px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* bottom: 1px;
+  left: 4px; */
+  z-index: 10;
 }
 
 @media (min-width: 680px) {
   .fotterContainer {
-    left: 10px;
-    bottom: 10px;
+    bottom: 8px;
   }
 }
 
 .fotterList {
   display: flex;
   align-items: center;
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   font-family: var(--font-eulyoo-font-bold), sans-serif;
+  text-shadow: #ffffff 0px 0 10px;
 }
 
 .fotterItem {
   display: flex;
   flex-direction: column;
-  padding: 4px 7px;
-  text-shadow: #ffffff 0px 0 5px;
+  padding: 4px 8px;
+}
+
+
+.fotterButton {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  text-shadow: #ffffff 0px 0 4px;
 }

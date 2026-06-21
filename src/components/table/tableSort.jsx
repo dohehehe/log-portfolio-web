@@ -14,7 +14,7 @@ const SORT_LABELS = [
   { value: SORT_OPTIONS.RANDOM, label: '무작위' },
 ];
 
-function shuffleArray(items) {
+export function shuffleArray(items) {
   const shuffled = [...items];
 
   for (let i = shuffled.length - 1; i > 0; i -= 1) {
