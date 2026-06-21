@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useBanners } from "@/hooks/banner/useBanners";
+import { useDeleteBanner } from "@/hooks/banner/useDeleteBanner";
 import { useComments } from "@/hooks/comment/useComments";
 import { useUpdateComment } from "@/hooks/comment/useUpdateComment";
 import { useDeleteQna } from "@/hooks/qna/useDeleteQna";
@@ -15,6 +17,7 @@ const VIEWS = {
   WORK_LOG: "work_log",
   COMMENT: "comment",
   QNA: "qna",
+  BANNER: "banner",
 };
 
 function sortByCreatedAt(items) {
@@ -87,9 +90,19 @@ export default function AdminDataTables() {
 
   const { remove: removeQna } = useDeleteQna();
 
+  const {
+    data: banners,
+    loading: bannersLoading,
+    error: bannersError,
+    refetch: refetchBanners,
+  } = useBanners();
+
+  const { remove: removeBanner } = useDeleteBanner();
+
   const sortedWorkLogs = useMemo(() => sortByCreatedAt(workLogs), [workLogs]);
   const sortedComments = useMemo(() => sortByCreatedAt(comments), [comments]);
   const sortedQnas = useMemo(() => sortByCreatedAt(qnas), [qnas]);
+  const sortedBanners = useMemo(() => sortByCreatedAt(banners), [banners]);
 
   const commentCounts = useMemo(() => {
     const counts = {};
@@ -108,17 +121,22 @@ export default function AdminDataTables() {
   const isWorkLogView = activeView === VIEWS.WORK_LOG;
   const isCommentView = activeView === VIEWS.COMMENT;
   const isQnaView = activeView === VIEWS.QNA;
+  const isBannerView = activeView === VIEWS.BANNER;
 
   const loading = isWorkLogView
     ? workLogsLoading
     : isCommentView
       ? commentsLoading
-      : qnasLoading;
+      : isQnaView
+        ? qnasLoading
+        : bannersLoading;
   const error = isWorkLogView
     ? workLogsError
     : isCommentView
       ? commentsError
-      : qnasError;
+      : isQnaView
+        ? qnasError
+        : bannersError;
 
   async function handleDeleteWorkLog(event, workLogId) {
     event.stopPropagation();
@@ -177,6 +195,25 @@ export default function AdminDataTables() {
     }
   }
 
+  async function handleDeleteBanner(event, bannerId) {
+    event.stopPropagation();
+
+    if (!window.confirm("이 banner를 삭제할까요?")) {
+      return;
+    }
+
+    setDeletingId(bannerId);
+
+    try {
+      await removeBanner(bannerId);
+      await refetchBanners();
+    } catch (err) {
+      window.alert(err.message ?? "삭제에 실패했습니다.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <section className={styles.section}>
       <div className={styles.toggleGroup}>
@@ -206,6 +243,15 @@ export default function AdminDataTables() {
           onClick={() => setActiveView(VIEWS.QNA)}
         >
           qna
+        </button>
+        <button
+          className={`${styles.toggleButton} ${
+            isBannerView ? styles.toggleButtonActive : ""
+          }`}
+          type="button"
+          onClick={() => setActiveView(VIEWS.BANNER)}
+        >
+          banner
         </button>
       </div>
 
@@ -368,6 +414,65 @@ export default function AdminDataTables() {
                       </tr>
                     );
                   })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+
+      {!loading && !error && isBannerView && (
+        <>
+          {sortedBanners.length === 0 ? (
+            <p className={styles.status}>banner 데이터가 없습니다.</p>
+          ) : (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>생성일</th>
+                    <th>info_kr</th>
+                    <th>info_en</th>
+                    <th>web_url</th>
+                    <th>click_count</th>
+                    <th>작업</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedBanners.map((banner) => (
+                    <tr key={banner.id}>
+                      <td>{formatCreatedAt(banner.created_at)}</td>
+                      <td className={styles.textCell}>
+                        {truncateText(banner.info_kr)}
+                      </td>
+                      <td className={styles.textCell}>
+                        {truncateText(banner.info_en)}
+                      </td>
+                      <td className={styles.textCell}>
+                        {truncateText(banner.web_url, 40)}
+                      </td>
+                      <td>{banner.click_count ?? 0}</td>
+                      <td className={styles.actionsCell}>
+                        <Link
+                          className={styles.actionLink}
+                          href={`/admin/banner/edit/${banner.id}`}
+                          onClick={handleRowActionClick}
+                        >
+                          수정
+                        </Link>
+                        <button
+                          className={styles.actionButton}
+                          type="button"
+                          disabled={deletingId === banner.id}
+                          onClick={(event) =>
+                            handleDeleteBanner(event, banner.id)
+                          }
+                        >
+                          {deletingId === banner.id ? "삭제 중..." : "삭제"}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

@@ -1,11 +1,9 @@
-import HomeTable from "@/components/table/homeTable";
-import VideoBackground from '@/components/background/videoBackground';
+import HomeContent from "@/components/home/HomeContent";
 
 export default function Home() {
   return (
     <div>
-      <VideoBackground />
-      <HomeTable />
+      <HomeContent />
     </div>
   );
 }

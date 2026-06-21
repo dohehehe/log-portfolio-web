@@ -35,6 +35,9 @@ export default function AdminDashboard({ user }) {
         <Link className={styles.createButton} href="/admin/create">
           work_log 생성
         </Link>
+        <Link className={styles.createButton} href="/admin/banner/create">
+          banner 생성
+        </Link>
       </div>
 
       <AdminDataTables />

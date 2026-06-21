@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import HomeTableCell from '@/components/table/homeTableCell';
-import HomeQna from '@/components/table/homeQna';
+import HomeQna from '@/components/home/homeQna';
 import TableSort, {
   SORT_OPTIONS,
   sortWorkLogs,
@@ -12,13 +12,16 @@ import styles from "./homeTable.module.css";
 
 const PAGE_SIZE = 30;
 
-function HomeTable() {
+function HomeTable({ isBannerOpen = false, onBannerToggle }) {
   const containerRef = useRef(null);
   const sentinelRef = useRef(null);
   const prevDataLengthRef = useRef(0);
   const prevSortOrderRef = useRef(SORT_OPTIONS.LATEST);
   const [sortOrder, setSortOrder] = useState(SORT_OPTIONS.LATEST);
   const [displayData, setDisplayData] = useState([]);
+  const containerClassName = `${styles.homeTableContainer}${
+    isBannerOpen ? ` ${styles.homeTableContainerDimmed}` : ""
+  }`;
   const {
     data,
     loading,
@@ -85,7 +88,7 @@ function HomeTable() {
 
   if (loading && displayData.length === 0) {
     return (
-      <main className={styles.homeTableContainer}>
+      <main className={containerClassName}>
         <p className={styles.statusMessage}>Loading...</p>
       </main>
     );
@@ -93,7 +96,7 @@ function HomeTable() {
 
   if (error && displayData.length === 0) {
     return (
-      <main className={styles.homeTableContainer}>
+      <main className={containerClassName}>
         <p className={styles.statusMessage}>{error.message}</p>
       </main>
     );
@@ -101,7 +104,7 @@ function HomeTable() {
 
   if (displayData.length === 0) {
     return (
-      <main className={styles.homeTableContainer}>
+      <main className={containerClassName}>
         <p className={styles.statusMessage}>No work logs yet.</p>
       </main>
     );
@@ -109,7 +112,7 @@ function HomeTable() {
 
   return (
     <>
-      <main ref={containerRef} className={styles.homeTableContainer}>
+      <main ref={containerRef} className={containerClassName}>
         <TableSort value={sortOrder} onChange={setSortOrder} />
         <table className={styles.homeTable}>
           <tbody>
@@ -129,7 +132,10 @@ function HomeTable() {
           aria-hidden="true"
         />
       </main>
-      <HomeQna />
+      <HomeQna
+        isBannerOpen={isBannerOpen}
+        onBannerToggle={onBannerToggle}
+      />
     </>
   );
 }

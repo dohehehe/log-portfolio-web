@@ -6,7 +6,7 @@
   padding: 20px;
   padding-top: 30px;
   padding-left: 25px;
-  /* background-color: rgb(225, 242, 237); */
+  padding-bottom: 100px;
   height: 100dvh;
   overflow-y: auto;
   /* 혹은 overflow-x: auto; */
@@ -14,6 +14,12 @@
   /* 파이어폭스 & IE */
   scrollbar-width: none;
   -ms-overflow-style: none;
+  /* box-shadow: inset 0 0 10px 10px #ffffff; */
+}
+
+.homeTableContainerDimmed {
+  opacity: 0.2;
+  pointer-events: none;
 }
 
 .statusMessage {
