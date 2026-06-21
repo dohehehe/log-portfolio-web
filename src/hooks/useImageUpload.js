@@ -3,7 +3,10 @@
 import { useCallback } from "react";
 import { checkAndCompressImage } from "@/utils/imageCompression";
 
-export function useImageUpload({ maxSizeInMB = 0.5 } = {}) {
+export function useImageUpload({
+  maxSizeInMB = 0.5,
+  endpoint = "/api/upload",
+} = {}) {
   const uploadImageToServer = useCallback(
     async (file) => {
       try {
@@ -11,7 +14,7 @@ export function useImageUpload({ maxSizeInMB = 0.5 } = {}) {
         const formData = new FormData();
         formData.append("file", compressedFile);
 
-        const response = await fetch("/api/upload", {
+        const response = await fetch(endpoint, {
           method: "POST",
           body: formData,
         });
@@ -36,7 +39,7 @@ export function useImageUpload({ maxSizeInMB = 0.5 } = {}) {
         };
       }
     },
-    [maxSizeInMB],
+    [endpoint, maxSizeInMB],
   );
 
   return { uploadImageToServer };
