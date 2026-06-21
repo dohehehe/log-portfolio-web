@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import HomeTableCell from '@/components/table/homeTableCell';
-import HomeQna from '@/components/table/homeQna';
+import HomeQna from '@/components/home/homeQna';
 import TableSort, {
   SORT_OPTIONS,
   sortWorkLogs,

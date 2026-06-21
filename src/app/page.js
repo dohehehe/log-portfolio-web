@@ -1,4 +1,5 @@
 import HomeTable from "@/components/table/homeTable";
+import HomeBanner from "@/components/home/homeBanner";
 import VideoBackground from '@/components/background/videoBackground';
 
 export default function Home() {
@@ -6,6 +7,7 @@ export default function Home() {
     <div>
       <VideoBackground />
       <HomeTable />
+      <HomeBanner />
     </div>
   );
 }
