@@ -2,26 +2,22 @@
 
 import { useEffect, useRef, useState } from 'react';
 import HomeTableCell from '@/components/table/homeTableCell';
+import HomeQna from '@/components/table/homeQna';
+import TableSort, {
+  SORT_OPTIONS,
+  sortWorkLogs,
+} from '@/components/table/tableSort';
 import { useWorkLogsInfinite } from '@/hooks/workLog/useWorkLogsInfinite';
 import styles from "./homeTable.module.css";
 
 const PAGE_SIZE = 30;
 
-function shuffleArray(items) {
-  const shuffled = [...items];
-
-  for (let i = shuffled.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
-  return shuffled;
-}
-
 function HomeTable() {
   const containerRef = useRef(null);
   const sentinelRef = useRef(null);
-  const renderedCountRef = useRef(0);
+  const prevDataLengthRef = useRef(0);
+  const prevSortOrderRef = useRef(SORT_OPTIONS.LATEST);
+  const [sortOrder, setSortOrder] = useState(SORT_OPTIONS.LATEST);
   const [displayData, setDisplayData] = useState([]);
   const {
     data,
@@ -34,27 +30,31 @@ function HomeTable() {
 
   useEffect(() => {
     if (data.length === 0) {
-      renderedCountRef.current = 0;
+      prevDataLengthRef.current = 0;
       setDisplayData([]);
       return;
     }
 
-    if (data.length < renderedCountRef.current) {
-      renderedCountRef.current = 0;
+    const sortChanged = prevSortOrderRef.current !== sortOrder;
+    const dataReset = data.length < prevDataLengthRef.current;
+    const isInitial = prevDataLengthRef.current === 0 || dataReset;
+    const hasNewItems = data.length > prevDataLengthRef.current;
+
+    if (sortChanged || isInitial) {
+      setDisplayData(sortWorkLogs(data, sortOrder));
+    } else if (hasNewItems && sortOrder === SORT_OPTIONS.RANDOM) {
+      const newItems = data.slice(prevDataLengthRef.current);
+      setDisplayData((prev) => [
+        ...prev,
+        ...sortWorkLogs(newItems, SORT_OPTIONS.RANDOM),
+      ]);
+    } else if (hasNewItems) {
+      setDisplayData(sortWorkLogs(data, sortOrder));
     }
 
-    if (renderedCountRef.current === 0) {
-      setDisplayData(shuffleArray(data));
-      renderedCountRef.current = data.length;
-      return;
-    }
-
-    if (data.length > renderedCountRef.current) {
-      const newItems = data.slice(renderedCountRef.current);
-      setDisplayData((prev) => [...prev, ...shuffleArray(newItems)]);
-      renderedCountRef.current = data.length;
-    }
-  }, [data]);
+    prevSortOrderRef.current = sortOrder;
+    prevDataLengthRef.current = data.length;
+  }, [data, sortOrder]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -108,25 +108,29 @@ function HomeTable() {
   }
 
   return (
-    <main ref={containerRef} className={styles.homeTableContainer}>
-      <table className={styles.homeTable}>
-        <tbody>
-          <tr key={displayData.map((workLog) => workLog.id).join("-")}>
-            {displayData.map((workLog) => (
-              <HomeTableCell key={workLog.id} workLog={workLog} />
-            ))}
-          </tr>
-        </tbody>
-      </table>
-      {loadingMore ? (
-        <p className={styles.statusMessage}>Loading more...</p>
-      ) : null}
-      <div
-        ref={sentinelRef}
-        className={styles.loadMoreSentinel}
-        aria-hidden="true"
-      />
-    </main>
+    <>
+      <main ref={containerRef} className={styles.homeTableContainer}>
+        <TableSort value={sortOrder} onChange={setSortOrder} />
+        <table className={styles.homeTable}>
+          <tbody>
+            <tr key={displayData.map((workLog) => workLog.id).join("-")}>
+              {displayData.map((workLog) => (
+                <HomeTableCell key={workLog.id} workLog={workLog} />
+              ))}
+            </tr>
+          </tbody>
+        </table>
+        {loadingMore ? (
+          <p className={styles.statusMessage}>Loading more...</p>
+        ) : null}
+        <div
+          ref={sentinelRef}
+          className={styles.loadMoreSentinel}
+          aria-hidden="true"
+        />
+      </main>
+      <HomeQna />
+    </>
   );
 }
 

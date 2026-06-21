@@ -4,6 +4,8 @@
   justify-content: flex-start;
   align-items: center;
   padding: 20px;
+  padding-top: 30px;
+  padding-left: 25px;
   /* background-color: rgb(225, 242, 237); */
   height: 100dvh;
   overflow-y: auto;
