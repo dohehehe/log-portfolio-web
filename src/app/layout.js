@@ -17,10 +17,9 @@ const commentFont = localFont({
 });
 
 
-export const metadata = {
-  title: "log",
-  description: "dohee kwak's log",
-};
+import { createSiteMetadata } from "@/lib/metadata/site";
+
+export const metadata = createSiteMetadata();
 
 export const viewport = {
   width: "device-width",
