@@ -1,0 +1,60 @@
+.sortFieldset {
+  /* width: 98%; */
+  /* max-width: 900px; */
+  margin-bottom: 12px;
+  /* padding: 8px 12px 10px;
+  border: 4px outset #ffffff;
+  background-color: #f0f0f0;
+  box-shadow: 1px 1px 5px 2px rgba(61, 61, 61, 0.276); */
+  border: unset;
+  position: fixed;
+  top: 12px;
+  left: 10px;
+  z-index: 1000;
+}
+
+.sortLegend {
+  padding: 0 6px;
+  font-size: 0.8rem;
+  color: #333333;
+}
+
+.sortOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sortOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #2e2e2e;
+  user-select: none;
+  font-family: var(--font-eulyoo-font-bold), sans-serif;
+  text-shadow: #ffffff 0px 0 5px;
+}
+
+.sortInput {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #555555;
+  cursor: pointer;
+}
+
+.sortLabel {
+  line-height: 1;
+}
+
+@media (max-width: 480px) {
+  .sortFieldset {
+    width: 84%;
+  }
+
+  .sortOptions {
+    gap: 10px 14px;
+  }
+}

@@ -1,0 +1,94 @@
+.editorContent {
+  font-size: 0.95rem;
+  line-height: 1.72;
+  font-weight: 500;
+  color: #000000;
+}
+
+.paragraph {
+  margin: 0 0 2em;
+}
+
+.paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.embedBlock {
+  margin: 0 0 0.75em;
+}
+
+.embedWrapper {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #000;
+}
+
+.embedIframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.imageBlock {
+  margin: 0;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.caption {
+  margin-top: 0.2em;
+  margin-bottom: 2em;
+  font-size: 0.8rem;
+  color: #555555;
+}
+
+.editorContent i {
+  position: relative;
+  display: inline-block;
+  text-decoration-style: dotted;
+  text-decoration-color: black;
+  text-decoration-thickness: 1.5px;
+  text-decoration-line: underline;
+  text-underline-position: under;
+  text-underline-offset: 2px;
+  line-height: 2.1;
+  font-style: normal;
+}
+
+.editorContent a {
+  color: rgb(43, 143, 249);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.unknownBlock {
+  margin: 0.75em 0;
+  color: #666666;
+  font-size: 0.95rem;
+}
+
+/* @media (max-width: 1024px) {
+  .editorContent {
+    height: calc(100dvh - 14px);
+    overflow: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    margin-top: -76px;
+    width: calc(100dvw - 20px);
+    margin-left: -20px;
+    box-shadow: inset 0 0 10px 10px pink;
+    padding: 90px 20px 20px;
+  }
+} */

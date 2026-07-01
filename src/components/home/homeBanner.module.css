@@ -1,0 +1,53 @@
+.bannerContainer {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  z-index: -3;
+  opacity: 0;
+}
+
+.bannerContainerOpen {
+  z-index: 2;
+  opacity: 1;
+}
+
+.bannerList {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  grid-auto-rows: max-content;
+  align-items: start;
+  justify-content: center;
+  gap: 14px 18px;
+  width: 100vw;
+  height: 100dvh;
+  padding-top: 10px;
+  padding-bottom: 50px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.bannerItem {
+  height: max-content;
+}
+
+.bannerImage {
+  display: block;
+  width: 160px;
+  height: 32px;
+  object-fit: cover;
+  background-color: #ffffff;
+}
+
+@media (min-width: 650px) {
+  .bannerList {
+    grid-template-columns: repeat(3, auto);
+    padding-top: 45px;
+  }
+
+  .bannerImage {
+    width: 200px;
+    height: 40px;
+  }
+}
